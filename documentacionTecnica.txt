@@ -1,0 +1,95 @@
+--
+Instalar la libreria: pip install PyQt6
+https://www.pythonguis.com/pyqt6-tutorial/
+
+--
+Paso 1: Estructura del proyecto
+
+Se utilizó una estructura modular para facilitar la visualización, el mantenimiento y la escalabilidad del simulador:
+proyecto/
+│
+├── main.py                 # Archivo principal: inicia la aplicación
+├── proceso.py              # Define la clase Proceso y el enumerado EstadoProceso
+├── memoria.py              # Implementa la clase GestorMemoria
+├── recurso.py              # Implementa la clase RecursoCompartido
+├── simulador.py            # Núcleo de la simulación: clase SimuladorProcesos
+└── interfaz.py             # Interfaz gráfica: clase InterfazSimulador
+Cada módulo tiene una responsabilidad específica, lo que permite modificar o ampliar funcionalidades sin afectar el resto del sistema.
+--------------------------------------------------------------------------------------------------------------------------------------
+Paso 2: Módulo proceso.py
+
+Se creó el módulo Proceso, encargado de representar cada proceso del simulador.
+Funcionalidad:
+⦁	Define la clase Proceso y el enumerado EstadoProceso.
+⦁	Cada proceso tiene:
+⦁	PID único.
+⦁	Memoria requerida y tiempo de ejecución.
+⦁	Estado actual: Nuevo, Listo, Ejecutando, Bloqueado o Terminado.
+⦁	Información sobre recursos compartidos.
+Los procesos se crean con valores aleatorios de memoria y tiempo de ejecución.
+Los estados de los procesos cambian según la disponibilidad de memoria y recursos.
+--------------------------------------------------------------------------------------------------------------------------------------
+Paso 3: Módulo memoria.py
+
+Se desarrolló el módulo GestorMemoria, responsable de la gestión de la memoria principal.
+Funcionalidad:
+⦁	Permite configurar la memoria máxima disponible.
+⦁	Utiliza el algoritmo LRU (Least Recently Used) para reemplazo de páginas.
+⦁	Ofrece dos modos de gestión:
+⦁		Paginación: administración flexible por páginas.
+⦁		Compactación: libera procesos terminados antes de aplicar LRU.
+⦁	Mantiene una tabla de páginas para rastrear los procesos en memoria.
+⦁	Registra un historial de operaciones para depuración y análisis.
+-------------------------------------------------------------------------------------------------------------------------------------
+Paso 4: Módulo recurso.py
+
+Se implementó el módulo RecursoCompartido para garantizar la exclusión mutua en recursos indivisibles.
+Funcionalidad:
+⦁	Controla que un recurso no sea utilizado por más de un proceso simultáneamente.
+⦁	Implementa una cola FIFO para procesos que esperan el recurso:
+⦁	Si el recurso está libre, el proceso lo obtiene.
+⦁	Si está ocupado, el proceso se bloquea hasta que el recurso se libere.
+⦁	Evita condiciones de carrera en el acceso concurrente.
+⦁	Mantiene un historial de uso del recurso.
+--------------------------------------------------------------------------------------------------------------------------------------
+Paso 5: Módulo simulador.py
+
+Se desarrolló la clase SimuladorProcesos, que coordina todos los componentes del sistema.
+Funcionalidad:
+⦁	Gestiona la creación y ejecución de procesos.
+⦁	Implementa el algoritmo Round Robin con un quantum configurable (por defecto 2 unidades de tiempo).
+⦁	Mantiene cinco colas de estado: Nuevo, Listo, Ejecutando, Bloqueado y Terminado.
+⦁	Coordina la asignación de memoria mediante GestorMemoria.
+⦁	Garantiza la exclusión mutua de recursos mediante RecursoCompartido.
+⦁	Registra todas las operaciones en un historial global.
+--------------------------------------------------------------------------------------------------------------------------------------
+Paso 6: Módulo interfaz.py
+
+Se implementó la interfaz gráfica con PyQt6, una biblioteca de Python para crear aplicaciones de escritorio con GUI (Graphical User Interface) multiplataforma. PyQt6 permite desarrollar interfaces interactivas y modernas, gestionando ventanas, botones, tablas, paneles y eventos de usuario de forma eficiente.
+Funcionalidad de la interfaz:
+⦁	Hereda de QMainWindow y organiza todos los elementos visuales del simulador:
+⦁		Panel de control: botones y selectores para iniciar, pausar, reiniciar la simulación y modificar parámetros.
+⦁		Visualización de procesos: muestra los procesos en cada estado (Nuevo, Listo, Ejecutando, Bloqueado, Terminado).
+⦁		Panel de memoria y tabla de páginas: representación gráfica del uso de memoria y del estado de cada página.
+⦁		Registro de eventos (logs): muestra en tiempo real las acciones del simulador.
+⦁	Permite interactuar con la simulación de forma dinámica:
+⦁		Crear procesos.
+⦁		Cambiar parámetros del algoritmo Round Robin (quantum) y del gestor de memoria.
+
+⦁	Actualiza la interfaz de manera periódica mediante un QTimer, reflejando:
+⦁		stados y progreso de los procesos.
+⦁		Usi ydisponibilidad de memoria.
+⦁		cceso a recursos compartidos.
+⦁	Utiliza colores, barras de progreso y elementos visuales claros para facilitar la comprensión del estado del sistema por parte del usuario.
+--------------------------------------------------------------------------------------------------------------------------------------
+Paso 7: Módulo main.py
+
+Se creó el archivo principal como punto de entrada del simulador.
+Funcionalidad:
+1.	Inicializa la aplicación de PyQt6.
+2.	Crea los componentes fundamentales del sistema:
+⦁	GestorMemoria con un total de 200 unidades.
+⦁	RecursoCompartido para manejar recursos indivisibles.
+⦁	SimuladorProcesos con la lógica de gestión de procesos.
+3.	InterfazSimulador para mostrar la GUI.
+4.	Ejecuta el bucle de eventos de la aplicación, manteniendo la interacción en tiempo real con el usuario.
