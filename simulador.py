@@ -6,6 +6,74 @@ import random
 import time
 from proceso import Proceso, EstadoProceso
 
+    # Lista de aplicaciones reales con sus rangos de memoria típicos (en MB)
+APLICACIONES_REALES = [
+        # Navegadores
+        ("Chrome", 1200, 2048, False),
+        ("Firefox", 1000, 1800, False),
+        ("Edge", 900, 1600, False),
+        ("Safari", 800, 1400, False),
+        ("Opera", 700, 1300, False),
+        
+        # IDEs y Editores
+        ("Visual Studio Code", 800, 1500, False),
+        ("Visual Studio", 1500, 2048, False),
+        ("PyCharm", 1200, 1800, False),
+        ("IntelliJ IDEA", 1300, 2000, False),
+        ("Sublime Text", 256, 512, False),
+        ("Atom", 600, 1000, False),
+        
+        # Diseño y Creatividad
+        ("Photoshop", 1500, 2048, True),
+        ("Illustrator", 1200, 1800, True),
+        ("Premiere Pro", 1800, 2048, False),
+        ("GIMP", 800, 1400, True),
+        ("Blender", 1500, 2048, False),
+        ("Figma", 600, 1200, False),
+        
+        # Comunicación
+        ("Slack", 700, 1200, False),
+        ("Discord", 500, 900, False),
+        ("Microsoft Teams", 600, 1000, False),
+        ("Zoom", 600, 1000, False),
+        ("Skype", 400, 800, False),
+        ("Telegram", 300, 600, False),
+        ("WhatsApp Desktop", 256, 500, False),
+        
+        # Productividad
+        ("Microsoft Word", 500, 1000, True),
+        ("Microsoft Excel", 600, 1200, False),
+        ("Microsoft PowerPoint", 700, 1300, True),
+        ("LibreOffice Writer", 400, 800, True),
+        ("Notion", 500, 900, False),
+        ("Evernote", 400, 700, False),
+        
+        # Desarrollo
+        ("Docker Desktop", 1500, 2048, False),
+        ("Postman", 400, 800, False),
+        ("Android Studio", 1500, 2048, False),
+        ("Xcode", 1800, 2048, False),
+        ("Unity", 1500, 2048, False),
+        
+        # Entretenimiento
+        ("Spotify", 300, 600, False),
+        ("iTunes", 400, 700, False),
+        ("VLC Media Player", 256, 500, False),
+        ("Steam", 600, 900, False),
+        ("Epic Games", 500, 800, False),
+        ("OBS Studio", 800, 1500, False),
+        
+        # Juegos
+        ("Cyberpunk 2077", 6000, 12000, False),
+        ("Red Dead Redemption 2", 5000, 10000, False),
+        ("Minecraft", 1500, 4000, False),
+        ("The Witcher 3", 4000, 8000, False),
+        ("Fortnite", 3000, 6000, False),
+        ("Call of Duty: Modern Warfare", 5000, 10000, False),
+        ("GTA V", 4000, 9000, False),
+        ("League of Legends", 2000, 4000, False),
+    ]
+
 class SimuladorProcesos:
     def __init__(self, gestor_memoria, recurso):
         self.gestor_memoria = gestor_memoria
@@ -20,12 +88,18 @@ class SimuladorProcesos:
         self.historial_global = []
     
     def crear_proceso_aleatorio(self):
-        """Crea un proceso con memoria y tiempo aleatorios"""
-        memoria = random.randint(10, 50)
-        tiempo = random.randint(3, 10)
-        necesita_recurso = random.choice([True, False])
+        """Crea un proceso seleccionando una aplicación real de la lista"""
         
-        proceso = Proceso(memoria, tiempo, necesita_recurso)
+        # 1. Seleccionar una aplicación real al azar
+        nombre, min_mem, max_mem, necesita_recurso = random.choice(APLICACIONES_REALES)
+        
+        # 2. Generar memoria dentro del rango real (MB)
+        memoria = random.randint(min_mem, max_mem)
+        
+        # 3. El tiempo de ejecución puede seguir siendo aleatorio o ajustarse
+        tiempo = random.randint(5, 20) # Aumenté el tiempo para procesos grandes
+        
+        proceso = Proceso(memoria, tiempo, necesita_recurso, nombre=nombre) # Asignar el nombre
         self.procesos_nuevos.append(proceso)
         self._log(f"Creado {proceso}")
         

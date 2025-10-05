@@ -1,11 +1,14 @@
-# MÓDULO DE PROCESOS
+# ==============================================================================  
+# MÓDULO DE PROCESOS  
+# ==============================================================================  
 
 import time  # Para registrar timestamps de uso
 from enum import Enum  # Para crear enumeraciones de estados
+import random
 
-# ==============================================================================
-# ENUMERACIÓN DE ESTADOS DE PROCESO
-# ==============================================================================
+# ==============================================================================  
+# ENUMERACIÓN DE ESTADOS DE PROCESO  
+# ==============================================================================  
 class EstadoProceso(Enum):
     """
     Define los 5 estados posibles de un proceso según el modelo de 5 estados:
@@ -22,9 +25,9 @@ class EstadoProceso(Enum):
     BLOQUEADO = "Bloqueado"      # Esperando recurso
     TERMINADO = "Terminado"      # Finalizado
 
-# ==============================================================================
-# CLASE PROCESO
-# ==============================================================================
+# ==============================================================================  
+# CLASE PROCESO  
+# ==============================================================================  
 class Proceso:
     """
     Representa un proceso en el sistema operativo simulado.
@@ -67,7 +70,7 @@ class Proceso:
         ("Atom", 600, 1000, False),
         
         # Diseño y Creatividad
-        ("Photoshop", 1500, 2048, True),  # Usa impresora
+        ("Photoshop", 1500, 2048, True),
         ("Illustrator", 1200, 1800, True),
         ("Premiere Pro", 1800, 2048, False),
         ("GIMP", 800, 1400, True),
@@ -84,7 +87,7 @@ class Proceso:
         ("WhatsApp Desktop", 256, 500, False),
         
         # Productividad
-        ("Microsoft Word", 500, 1000, True),  # Usa impresora
+        ("Microsoft Word", 500, 1000, True),
         ("Microsoft Excel", 600, 1200, False),
         ("Microsoft PowerPoint", 700, 1300, True),
         ("LibreOffice Writer", 400, 800, True),
@@ -106,24 +109,20 @@ class Proceso:
         ("Epic Games", 500, 800, False),
         ("OBS Studio", 800, 1500, False),
         
-        # Utilidades
-        ("Dropbox", 256, 400, False),
-        ("OneDrive", 300, 500, False),
-        ("Google Drive", 300, 500, False),
-        ("BitTorrent", 256, 400, False),
-        ("WinRAR", 256, 350, False),
-        ("7-Zip", 256, 300, False),
+        # Juegos
+        ("Cyberpunk 2077", 6000, 12000, False),
+        ("Red Dead Redemption 2", 5000, 10000, False),
+        ("Minecraft", 1500, 4000, False),
+        ("The Witcher 3", 4000, 8000, False),
+        ("Fortnite", 3000, 6000, False),
+        ("Call of Duty: Modern Warfare", 5000, 10000, False),
+        ("GTA V", 4000, 9000, False),
+        ("League of Legends", 2000, 4000, False),
     ]
-    
+
     def __init__(self, memoria_requerida=None, tiempo_ejecucion=None, necesita_recurso=None, nombre=None):
         """
         Constructor del proceso.
-        
-        Args:
-            memoria_requerida (int): Unidades de memoria necesarias (MB)
-            tiempo_ejecucion (int): Tiempo total de ejecución
-            necesita_recurso (bool): Si necesita acceso al recurso compartido
-            nombre (str): Nombre de la aplicación (se genera automáticamente si es None)
         """
         # Incrementa el contador y asigna PID único
         Proceso.contador_pid += 1
@@ -131,7 +130,6 @@ class Proceso:
         
         # Si no se proporciona nombre, selecciona una aplicación real aleatoria
         if nombre is None:
-            import random
             app_info = random.choice(self.APLICACIONES_REALES)
             self.nombre = app_info[0]
             
@@ -144,8 +142,8 @@ class Proceso:
                 necesita_recurso = app_info[3]
         else:
             self.nombre = nombre
-        
-        # Valores por defecto si no se proporcionaron
+
+        # SOLO generar memoria aleatoria si no es una app real
         if memoria_requerida is None:
             memoria_requerida = random.randint(256, 2048)
         if tiempo_ejecucion is None:
@@ -156,91 +154,44 @@ class Proceso:
         # Configura los requisitos del proceso
         self.memoria_requerida = memoria_requerida
         self.tiempo_ejecucion = tiempo_ejecucion
-        self.tiempo_restante = tiempo_ejecucion  # Inicialmente igual al total
-        
-        # Configuración de recursos
-        self.necesita_recurso = necesita_recurso  # ¿Necesita el recurso?
-        self.tiene_recurso = False                # ¿Lo tiene actualmente?
-        
-        # Estado inicial: NUEVO (esperando memoria)
+        self.tiempo_restante = tiempo_ejecucion
+        self.necesita_recurso = necesita_recurso
+        self.tiene_recurso = False
         self.estado = EstadoProceso.NUEVO
-        
-        # Timestamps para control
-        self.ultimo_uso = time.time()      # Para algoritmo LRU
-        self.tiempo_creacion = time.time()  # Para estadísticas
-        
-    def ejecutar(self, quantum=1):
-        """
-        Ejecuta el proceso durante un quantum de tiempo.
-        
-        Simula la ejecución del proceso en la CPU. Reduce el tiempo restante
-        y actualiza el estado según si terminó o no.
-        
-        Args:
-            quantum (int): Tiempo de ejecución asignado (por defecto 1)
-            
-        Returns:
-            bool: True si el proceso terminó, False si aún tiene tiempo restante
-        """
-        # Cambia a estado EJECUTANDO
-        self.estado = EstadoProceso.EJECUTANDO
-        
-        # Actualiza timestamp de último uso (importante para LRU)
         self.ultimo_uso = time.time()
-        
-        # Calcula cuánto tiempo va a ejecutar (mínimo entre quantum y tiempo restante)
+        self.tiempo_creacion = time.time()
+    
+    def ejecutar(self, quantum=1):
+        """Ejecuta el proceso durante un quantum de tiempo"""
+        self.estado = EstadoProceso.EJECUTANDO
+        self.ultimo_uso = time.time()
         tiempo_a_ejecutar = min(quantum, self.tiempo_restante)
-        
-        # Reduce el tiempo restante
         self.tiempo_restante -= tiempo_a_ejecutar
-        
-        # Verifica si el proceso terminó
         if self.tiempo_restante <= 0:
             self.estado = EstadoProceso.TERMINADO
-            return True  # Proceso terminado
-        
-        # Si no terminó, vuelve a estado LISTO (Round Robin)
+            return True
         self.estado = EstadoProceso.LISTO
-        return False  # Proceso aún en ejecución
+        return False
     
     def bloquear(self):
-        """
-        Bloquea el proceso (lo pone en espera de recurso).
-        
-        Se usa cuando el proceso necesita un recurso que no está disponible.
-        """
+        """Bloquea el proceso"""
         self.estado = EstadoProceso.BLOQUEADO
     
     def desbloquear(self):
-        """
-        Desbloquea el proceso (lo devuelve a LISTO).
-        
-        Se usa cuando el recurso que esperaba se vuelve disponible.
-        Solo desbloquea si actualmente está en estado BLOQUEADO.
-        """
+        """Desbloquea el proceso"""
         if self.estado == EstadoProceso.BLOQUEADO:
             self.estado = EstadoProceso.LISTO
     
     def __str__(self):
-        """
-        Representación en string del proceso para debugging.
-        
-        Returns:
-            str: Descripción legible del proceso con memoria en MB/GB
-        """
-        # Formatea la memoria en MB o GB según el tamaño
+        """Representación en string del proceso (Corregido el formato de memoria)"""
         if self.memoria_requerida >= 1024:
-            mem_str = f"{self.memoria_requerida/1024:.2f}GB"
+            # Si es mayor a 1024 MB, lo muestra en GB
+            mem_str = f"{self.memoria_requerida / 1024:.2f} GB"
         else:
-            mem_str = f"{self.memoria_requerida}MB"
-        
-        return f"P{self.pid}: {self.nombre} [{self.estado.value}] Mem:{mem_str} T:{self.tiempo_restante}/{self.tiempo_ejecucion}"
+            # Si es menor a 1024 MB, lo muestra en MB (se corrigió 'mblo' a 'MB')
+            mem_str = f"{self.memoria_requerida} MB" # <--- ¡CORRECCIÓN AQUÍ!
+            
+        return f"Proceso {self.pid} ({self.nombre}) - {self.estado.value} - Memoria: {mem_str} - T. Rest: {self.tiempo_restante:.1f} ut"
     
     def __repr__(self):
-        """
-        Representación del proceso para consola Python.
-        
-        Returns:
-            str: Igual a __str__
-        """
         return self.__str__()

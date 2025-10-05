@@ -25,8 +25,8 @@ if __name__ == "__main__":
     # - Límite de 200 unidades de memoria
     # - Modo "paginacion": gestión por páginas
     # - LRU siempre activo como algoritmo de reemplazo
-    gestor_memoria = GestorMemoria(200, modo="paginacion")
-    
+    gestor_memoria = GestorMemoria(16384, modo="paginacion")
+
     # Crea un recurso compartido llamado "Impresora"
     # Solo un proceso puede usarlo a la vez (exclusión mutua)
     recurso = RecursoCompartido("Impresora")

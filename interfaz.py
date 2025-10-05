@@ -100,13 +100,14 @@ class InterfazSimulador(QMainWindow):
         # ===== SELECTOR DE RECURSO COMPARTIDO =====
         layout.addWidget(QLabel("Recurso:"))
         self.combo_recurso = QComboBox()
-        # Opciones de recursos compartidos
-        self.combo_recurso.addItems(["Impresora", "Scanner", "Puerto USB", "Disco", "Red"])
+        # Solo opción disponible
+        self.combo_recurso.addItem("Impresora")
         self.combo_recurso.setCurrentText("Impresora")  # Valor por defecto
-        # Conexión a la nueva función para cambiar el recurso
+        # Conexión a la función para cambiar el recurso (aunque solo haya uno)
         self.combo_recurso.currentTextChanged.connect(self.cambiar_nombre_recurso)
         self.combo_recurso.setToolTip("Recurso compartido con exclusión mutua")
-        layout.addWidget(self.combo_recurso) # Agregado al layout
+        layout.addWidget(self.combo_recurso)
+
         
         # ===== SELECTOR DE MODO DE MEMORIA =====
         layout.addWidget(QLabel("Modo:"))
