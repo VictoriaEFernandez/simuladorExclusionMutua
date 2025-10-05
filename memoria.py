@@ -8,8 +8,9 @@
 
 import time  # Para timestamps y logging
 
+# ==============================================================================
 # CLASE GESTOR DE MEMORIA
-
+# ==============================================================================
 class GestorMemoria:
     """
     Gestor de memoria principal del sistema operativo.
@@ -243,7 +244,7 @@ class GestorMemoria:
         Args:
             mensaje (str): Mensaje a registrar
         """
-        timestamp = time.strftime("%H:%M:%S")  # Formato: 14:30:45
+        timestamp = time.strftime("%H:%M:%S")  
         self.historial.append(f"[{timestamp}] {mensaje}")
     
     def obtener_historial(self):

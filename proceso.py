@@ -1,8 +1,11 @@
 # MÓDULO DE PROCESOS
+
 import time  # Para registrar timestamps de uso
 from enum import Enum  # Para crear enumeraciones de estados
 
+# ==============================================================================
 # ENUMERACIÓN DE ESTADOS DE PROCESO
+# ==============================================================================
 class EstadoProceso(Enum):
     """
     Define los 5 estados posibles de un proceso según el modelo de 5 estados:
@@ -19,8 +22,9 @@ class EstadoProceso(Enum):
     BLOQUEADO = "Bloqueado"      # Esperando recurso
     TERMINADO = "Terminado"      # Finalizado
 
+# ==============================================================================
 # CLASE PROCESO
-
+# ==============================================================================
 class Proceso:
     """
     Representa un proceso en el sistema operativo simulado.
@@ -30,6 +34,7 @@ class Proceso:
     
     Atributos de instancia:
         pid: Identificador único del proceso
+        nombre: Nombre de la aplicación (ej: "Chrome", "Photoshop")
         memoria_requerida: Cantidad de memoria que necesita
         tiempo_ejecucion: Tiempo total de ejecución requerido
         tiempo_restante: Tiempo que falta para terminar
@@ -44,18 +49,109 @@ class Proceso:
     # Se incrementa cada vez que se crea un proceso nuevo
     contador_pid = 0
     
-    def __init__(self, memoria_requerida, tiempo_ejecucion, necesita_recurso=False):
+    # Lista de aplicaciones reales con sus rangos de memoria típicos (en MB)
+    APLICACIONES_REALES = [
+        # Navegadores
+        ("Chrome", 1200, 2048, False),
+        ("Firefox", 1000, 1800, False),
+        ("Edge", 900, 1600, False),
+        ("Safari", 800, 1400, False),
+        ("Opera", 700, 1300, False),
+        
+        # IDEs y Editores
+        ("Visual Studio Code", 800, 1500, False),
+        ("Visual Studio", 1500, 2048, False),
+        ("PyCharm", 1200, 1800, False),
+        ("IntelliJ IDEA", 1300, 2000, False),
+        ("Sublime Text", 256, 512, False),
+        ("Atom", 600, 1000, False),
+        
+        # Diseño y Creatividad
+        ("Photoshop", 1500, 2048, True),  # Usa impresora
+        ("Illustrator", 1200, 1800, True),
+        ("Premiere Pro", 1800, 2048, False),
+        ("GIMP", 800, 1400, True),
+        ("Blender", 1500, 2048, False),
+        ("Figma", 600, 1200, False),
+        
+        # Comunicación
+        ("Slack", 700, 1200, False),
+        ("Discord", 500, 900, False),
+        ("Microsoft Teams", 600, 1000, False),
+        ("Zoom", 600, 1000, False),
+        ("Skype", 400, 800, False),
+        ("Telegram", 300, 600, False),
+        ("WhatsApp Desktop", 256, 500, False),
+        
+        # Productividad
+        ("Microsoft Word", 500, 1000, True),  # Usa impresora
+        ("Microsoft Excel", 600, 1200, False),
+        ("Microsoft PowerPoint", 700, 1300, True),
+        ("LibreOffice Writer", 400, 800, True),
+        ("Notion", 500, 900, False),
+        ("Evernote", 400, 700, False),
+        
+        # Desarrollo
+        ("Docker Desktop", 1500, 2048, False),
+        ("Postman", 400, 800, False),
+        ("Android Studio", 1500, 2048, False),
+        ("Xcode", 1800, 2048, False),
+        ("Unity", 1500, 2048, False),
+        
+        # Entretenimiento
+        ("Spotify", 300, 600, False),
+        ("iTunes", 400, 700, False),
+        ("VLC Media Player", 256, 500, False),
+        ("Steam", 600, 900, False),
+        ("Epic Games", 500, 800, False),
+        ("OBS Studio", 800, 1500, False),
+        
+        # Utilidades
+        ("Dropbox", 256, 400, False),
+        ("OneDrive", 300, 500, False),
+        ("Google Drive", 300, 500, False),
+        ("BitTorrent", 256, 400, False),
+        ("WinRAR", 256, 350, False),
+        ("7-Zip", 256, 300, False),
+    ]
+    
+    def __init__(self, memoria_requerida=None, tiempo_ejecucion=None, necesita_recurso=None, nombre=None):
         """
         Constructor del proceso.
         
         Args:
-            memoria_requerida (int): Unidades de memoria necesarias
+            memoria_requerida (int): Unidades de memoria necesarias (MB)
             tiempo_ejecucion (int): Tiempo total de ejecución
             necesita_recurso (bool): Si necesita acceso al recurso compartido
+            nombre (str): Nombre de la aplicación (se genera automáticamente si es None)
         """
         # Incrementa el contador y asigna PID único
         Proceso.contador_pid += 1
         self.pid = Proceso.contador_pid
+        
+        # Si no se proporciona nombre, selecciona una aplicación real aleatoria
+        if nombre is None:
+            import random
+            app_info = random.choice(self.APLICACIONES_REALES)
+            self.nombre = app_info[0]
+            
+            # Si no se especificó memoria, usa el rango de la aplicación
+            if memoria_requerida is None:
+                memoria_requerida = random.randint(app_info[1], app_info[2])
+            
+            # Si no se especificó recurso, usa el de la aplicación
+            if necesita_recurso is None:
+                necesita_recurso = app_info[3]
+        else:
+            self.nombre = nombre
+        
+        # Valores por defecto si no se proporcionaron
+        if memoria_requerida is None:
+            memoria_requerida = random.randint(256, 2048)
+        if tiempo_ejecucion is None:
+            tiempo_ejecucion = random.randint(3, 10)
+        if necesita_recurso is None:
+            necesita_recurso = random.choice([True, False])
         
         # Configura los requisitos del proceso
         self.memoria_requerida = memoria_requerida
@@ -130,9 +226,15 @@ class Proceso:
         Representación en string del proceso para debugging.
         
         Returns:
-            str: Descripción legible del proceso
+            str: Descripción legible del proceso con memoria en MB/GB
         """
-        return f"P{self.pid}[{self.estado.value}] Mem:{self.memoria_requerida} T:{self.tiempo_restante}/{self.tiempo_ejecucion}"
+        # Formatea la memoria en MB o GB según el tamaño
+        if self.memoria_requerida >= 1024:
+            mem_str = f"{self.memoria_requerida/1024:.2f}GB"
+        else:
+            mem_str = f"{self.memoria_requerida}MB"
+        
+        return f"P{self.pid}: {self.nombre} [{self.estado.value}] Mem:{mem_str} T:{self.tiempo_restante}/{self.tiempo_ejecucion}"
     
     def __repr__(self):
         """

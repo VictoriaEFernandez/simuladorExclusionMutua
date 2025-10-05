@@ -4,7 +4,9 @@
 
 import time  # Para timestamps en el historial
 
+# ==============================================================================
 # CLASE RECURSO COMPARTIDO
+# ==============================================================================
 class RecursoCompartido:
     """
     Representa un recurso que debe ser accedido con exclusión mutua.
